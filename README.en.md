@@ -2,9 +2,9 @@
 
 [Русский](README.md) · **English**
 
-Two educational models classify Russian product reviews as `negative`, `neutral`, or `positive`. **v1** uses TF-IDF and logistic regression. **v2** implements tokenization, data loading, embeddings, and training in PyTorch, with pandas for reading CSV files.
+I built two models to classify Russian product reviews as `negative`, `neutral`, or `positive`. **v1** uses TF-IDF and logistic regression. In **v2** I implemented tokenization, data loading, embeddings and a training loop in PyTorch, with pandas for reading CSV files.
 
-## The two models
+## My experiments
 
 | Setting | v1: scikit-learn | v2: PyTorch |
 |---|---|---|
@@ -20,9 +20,11 @@ Both versions normalize the label `neautral` to `neutral` and remove exact dupli
 
 In v2, the collator pads to the longest input in each batch. `<PAD>` is 0 and `<UNK>` is 1. Empty input becomes one UNK token. The average excludes padding, drops word order, and feeds a linear classifier. The saved model has 128,632 vocabulary entries and 4,116,323 parameters, mostly in embeddings trained from scratch.
 
-## Comparison of saved models
+## Additional comparison with Codex
 
-On 12 November 2026, both checkpoints were evaluated without further training on **3,452 identical reviews** from the intersection of **v1 test and v2 validation**. The provided split logic places those reviews outside both training sets and outside v1 validation.
+Awuiga wrote both models and the four training and prediction scripts. On 12 November 2026, Codex evaluated both checkpoints without further training, calculated the metrics and plotted the results. The repository includes the comparison results without the auxiliary scripts.
+
+Codex reconstructed both splits with seed 42 and found **3,452 reviews** in the intersection of **v1 test and v2 validation**. The provided split logic places those reviews outside both training sets and outside v1 validation.
 
 | Metric on the shared subset | v1 | v2 |
 |---|---:|---:|
@@ -46,7 +48,7 @@ Verified with Python 3.13.2, PyTorch 2.14.1+cpu, pandas 3.0.6, scikit-learn 1.9.
 
 ```powershell
 git clone https://github.com/Awuiga/russian-sentiment-analyzer.git
-cd russian-sentiment-analyzer
+Set-Location russian-sentiment-analyzer
 py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
@@ -64,15 +66,7 @@ python predict_torch.py
 
 For v1, enter an example review at the end of training to trigger model saving. The v1 prediction loop exits on `выход`. For v2, `predict_torch.py` reads one line and prints the class. Generate the local weights by training the relevant version before running predictions. Only load trusted model files.
 
-With both checkpoints and the original corpus, reproduce the comparison and rebuild the figure:
-
-```powershell
-python compare_models.py
-python -m pip install -r requirements-report.txt
-python plot_comparison.py
-```
-
-The comparison script reconstructs splits, checks vocabularies, and writes `reports/comparison.json`. It refits a separate TF-IDF vectorizer only to verify the split. The two models being scored remain unchanged. See `python compare_models.py --help` for alternate paths.
+Each training script prints validation metrics for its own split. The shared-subset comparison and figures in `reports/` come from a separate evaluation by Codex. Running the training scripts leaves those reports unchanged.
 
 ## Limitations
 

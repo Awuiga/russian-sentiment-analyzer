@@ -24,9 +24,9 @@ class SentimentClassifier(nn.Module):
         logits = self.classifier(vectors)
 
         return logits
-
-check_point = torch.load("sentiment_torch.pt",
-           map_location = 'cpu',
+    
+check_point = torch.load("sentiment_torch.pt", 
+           map_location = 'cpu', 
            weights_only = True
            )
 

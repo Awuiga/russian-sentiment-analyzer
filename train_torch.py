@@ -172,7 +172,7 @@ for step ,(input_ids, targets) in enumerate(train_dataloader):
     if (step + 1) % 1000 == 0:
         print('Step', step + 1,
               'Loss', loss.item())
-
+        
 avg_loss = total_loss / len(train_dataloader)
 
 # 8. Валидация
